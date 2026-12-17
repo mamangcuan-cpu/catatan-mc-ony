@@ -196,19 +196,17 @@ input[type=range]{min-height:36px}
 </div>
 <script>
 (function(){
-  var H='71f080e85edc8afb15b3824513e9df92ad3f610b957c37bc5a338496b10283b7';
-  function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
-  function unlock(){var g=document.getElementById('pin-gate'); if(g) g.remove();}
-  try{ if(sessionStorage.getItem('mc-ony-unlocked')==='1'){unlock(); return;} }catch(e){}
+  var H=840717523;
+  function hash(s){var x=5381;for(var i=0;i<s.length;i++){x=((x*33)^s.charCodeAt(i))>>>0;}return x;}
+  function unlock(){var g=document.getElementById('pin-gate'); if(g&&g.parentNode) g.parentNode.removeChild(g);}
+  try{ if(window.sessionStorage && sessionStorage.getItem('mc-ony-unlocked')==='1'){unlock(); return;} }catch(e){}
   function tryPin(){
-    var v=document.getElementById('pin-input').value.trim();
-    sha('mc-ony-'+v).then(function(x){
-      if(x===H){ try{sessionStorage.setItem('mc-ony-unlocked','1')}catch(e){} unlock(); }
-      else document.getElementById('pin-err').textContent='PIN salah, coba lagi.';
-    });
+    var v=document.getElementById('pin-input').value.replace(/\s+/g,'');
+    if(hash('mc-ony-'+v)===H){ try{sessionStorage.setItem('mc-ony-unlocked','1');}catch(e){} unlock(); }
+    else document.getElementById('pin-err').textContent='PIN salah, coba lagi.';
   }
   document.getElementById('pin-btn').addEventListener('click',tryPin);
-  document.getElementById('pin-input').addEventListener('keydown',function(e){if(e.key==='Enter')tryPin();});
+  document.getElementById('pin-input').addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13)tryPin();});
 })();
 </script>
 
